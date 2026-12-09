@@ -1,0 +1,90 @@
+diff --git a/LE/LE_upd.go b/LE/LE_upd.go
+index 1c4c99a..0d4122e 100644
+--- a/LE/LE_upd.go
++++ b/LE/LE_upd.go
+@@ -111,14 +111,14 @@ func EncWithRandomness(le *LE, pp *matrix.Vector, id uint64, m *ring.Poly) ([]*m
+ 	for i := 0; i < le.Layers; i++ {
+ 		ithBitInv := 1 - (id>>(le.Layers-i-1))&1
+ 		if ithBitInv == 1 {
+-			//wg.Add(1)
++			wg.Add(1)
+ 			go CreateEncBlockIf(le, c0, c1, r[i], r[i+1], e0[i], e0[i+1], i, &wg)
+ 		} else {
+-			//wg.Add(1)
++			wg.Add(1)
+ 			go CreateEncBlockElse(le, c0, c1, r[i], r[i+1], e0[i], e0[i+1], i, &wg)
+ 		}
+ 	}
+-	//wg.Wait()
++	wg.Wait()
+ 	c := le.BNTT.MulVecLeft(r[le.Layers], le.R)
+ 
+ 	matrix.Add(c, e0[le.Layers], c, le.R)
+@@ -170,14 +170,14 @@ func Enc(le *LE, pp *matrix.Vector, id uint64, m *ring.Poly, r []*matrix.Vector,
+ 	for i := 0; i < le.Layers; i++ {
+ 		ithBitInv := 1 - (id>>(le.Layers-i-1))&1
+ 		if ithBitInv == 1 {
+-			//wg.Add(1)
++			wg.Add(1)
+ 			go CreateEncBlockIf(le, c0, c1, r[i], r[i+1], e0[i], e0[i+1], i, &wg)
+ 		} else {
+-			//wg.Add(1)
++			wg.Add(1)
+ 			go CreateEncBlockElse(le, c0, c1, r[i], r[i+1], e1[i], e1[i+1], i, &wg)
+ 		}
+ 	}
+-	//wg.Wait()
++	wg.Wait()
+ 	c := le.BNTT.MulVecLeft(r[le.Layers], le.R)
+ 	matrix.Add(c, e0[le.Layers], c, le.R)
+ 	p := matrix.Mul(pp, r[0], le.R)
+@@ -201,7 +201,7 @@ func CreateEncBlockIf(le *LE, c0 []*matrix.Vector, c1 []*matrix.Vector, r0, r1,
+ 	matrix.Add(ct01, e1, ct01, le.R)
+ 	c0[i] = ct00
+ 	c1[i] = ct01
+-	//wg.Done()
++	wg.Done()
+ }
+ 
+ /*
+@@ -217,7 +217,7 @@ func CreateEncBlockElse(le *LE, c0 []*matrix.Vector, c1 []*matrix.Vector, r0, r1
+ 	matrix.Add(ct01, e1, ct01, le.R)
+ 	c0[i] = ct00
+ 	c1[i] = ct01
+-	//wg.Done()
++	wg.Done()
+ }
+ 
+ /*
+@@ -294,26 +294,26 @@ func WitGen(db *sql.DB, le *LE, id uint64) ([]*matrix.Vector, []*matrix.Vector)
+ 		idInd := id >> (le.Layers - i)
+ 		b := (id >> (le.Layers - i)) & 1
+ 		if b == 0 {
+-			//wg.Add(1)
++			wg.Add(1)
+ 			go WitGenParLeft(le, db, i, idInd, vecLeft, vecRight, &wg)
+ 		} else {
+-			//wg.Add(1)
++			wg.Add(1)
+ 			go WitGenParRight(le, db, i, idInd, vecLeft, vecRight, &wg)
+ 		}
+ 	}
+-	//wg.Wait()
++	wg.Wait()
+ 	return vecLeft, vecRight
+ }
+ func WitGenParLeft(le *LE, db *sql.DB, i int, ind uint64, vecLeft, vecRight []*matrix.Vector, wg *sync.WaitGroup) {
+ 	vecLeft[i-1] = ReadFromDB(db, i, ind, le).GInvMNTT(le.R)
+ 	vecRight[i-1] = ReadFromDB(db, i, ind+1, le).GInvMNTT(le.R)
+-	//wg.Done()
++	wg.Done()
+ }
+ 
+ func WitGenParRight(le *LE, db *sql.DB, i int, ind uint64, vecLeft, vecRight []*matrix.Vector, wg *sync.WaitGroup) {
+ 	vecLeft[i-1] = ReadFromDB(db, i, ind-1, le).GInvMNTT(le.R)
+ 	vecRight[i-1] = ReadFromDB(db, i, ind, le).GInvMNTT(le.R)
+-	//wg.Done()
++	wg.Done()
+ }
+ 
+ //TODO move these functions to a utils pakcage
